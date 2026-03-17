@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" >
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" >
+  <title data-id="th-modified">VaultLocal – Vancouver Storage Marketplace</title>
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,700;0,900;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background: #F8F9FB; color: #1A1A2E; }
+    button { cursor: pointer; font-family: inherit; border: none; }
+    input, select, textarea { font-family: inherit; }
+    .listing-card { transition: all 0.25s ease; }
+    .listing-card:hover { transform: translateY(-4px); box-shadow: 0 20px 40px rgba(0,0,0,0.12) !important; }
+    .btn-primary { transition: all 0.2s ease; }
+    .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
+  </style>
+<meta property="og:title" content="VaultLocal – Vancouver Storage Marketplace" data-id="th-modified" ><meta name="description" content="vaultlocal_FINAL" data-id="th-modified" ><meta property="og:description" content="vaultlocal_FINAL" data-id="th-modified" ><meta property="og:image" content="https://tiiny.host/assets/logo-purple-bg.png" data-id="th-modified" ><meta property="og:url" content="https://vaultlocal.tiiny.site/" data-id="th-modified" ><meta property="og:type" content="website" data-id="th-modified" ><script defer data-domain="vaultlocal.tiiny.site" src="https://analytics.tiiny.site/js/plausible.js"></script></head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState } = React;
+const STRIPE_LINK = "https://buy.stripe.com/7sY9ATfmaaX21tk3MfcEw00";
+const HOST_FORM = "https://formspree.io/f/mbdzkkIw";
+const RENTER_FORM = "https://formspree.io/f/mkoqzzov";
+const NOTIFY_EMAIL = "support@vault-local.com";
+const LISTINGS = [
+  { id:1, title:"Clean Garage Unit", host:"Marcus T.", type:"Garage", size:"200 sq ft", price:89, rating:4.9, reviews:23, neighborhood:"Burnaby", description:"Secure, clean garage unit perfect for furniture, boxes, and seasonal items. Climate controlled. 24/7 access available.", features:["24/7 Access","Climate Controlled","Ground Level","Secure Lock"], icon:"🏠", available:true },
+  { id:2, title:"Dry Basement Storage", host:"Sarah K.", type:"Basement", size:"150 sq ft", price:65, rating:4.8, reviews:18, neighborhood:"East Vancouver", description:"Dry, clean basement storage in a safe residential area. Great for long-term storage of household items.", features:["Flexible Access","Dry & Clean","Residential Area","Monthly Billing"], icon:"🏡", available:true },
+  { id:3, title:"Large Garage – High Ceiling", host:"David L.", type:"Garage", size:"300 sq ft", price:125, rating:5.0, reviews:7, neighborhood:"North Vancouver", description:"Spacious garage with high ceilings and wide door. Perfect for vehicles, boats, or large furniture.", features:["High Ceiling","Vehicle Storage","Extra Wide Door","Secure"], icon:"🚗", available:true },
+  { id:4, title:"Private Lockable Room", host:"Janet M.", type:"Room", size:"100 sq ft", price:55, rating:4.7, reviews:31, neighborhood:"Coquitlam", description:"Lockable private room inside a home. Clean, dry, and pest-free. Access by appointment.", features:["Private Lock","Pest Free","Indoor","Camera Security"], icon:"🔐", available:true },
+  { id:5, title:"Covered Driveway Space", host:"Alan C.", type:"Driveway", size:"250 sq ft", price:95, rating:4.6, reviews:12, neighborhood:"Richmond", description:"Covered driveway space, perfect for vehicle or RV storage. Gated property.", features:["Covered","Gated","RV Friendly","Security Camera"], icon:"🚐", available:false },
+  { id:6, title:"Spacious Basement Unit", host:"Priya R.", type:"Basement", size:"180 sq ft", price:75, rating:4.9, reviews:8, neighborhood:"Surrey", description:"Well-lit, insulated basement unit. Separate entrance. Perfect for business inventory.", features:["Separate Entrance","Well Lit","Insulated","Monthly Billing"], icon:"📦", available:true },
+];
+const HOODS=["All Areas","Vancouver","Burnaby","North Vancouver","East Vancouver","Coquitlam","Richmond","Surrey"];
+const TYPES=["All Types","Garage","Basement","Room","Driveway"];
+
+function App(){
+  const [view,setView]=useState("home");
+  const [sel,setSel]=useState(null);
+  const [listDone,setListDone]=useState(false);
+  const [listSending,setListSending]=useState(false);
+  const [bookDone,setBookDone]=useState(false);
+  const [bookSending,setBookSending]=useState(false);
+  const [hood,setHood]=useState("All Areas");
+  const [type,setType]=useState("All Types");
+  const [lF,setLF]=useState({name:"",email:"",phone:"",address:"",type:"",size:"",price:"",description:""});
+  const [bF,setBF]=useState({name:"",email:"",phone:"",message:""});
+
+  const filtered=LISTINGS.filter(l=>(hood==="All Areas"||l.neighborhood===hood)&&(type==="All Types"||l.type===type));
+
+  const goDetail=(l)=>{setSel(l);setView("detail");setBF({name:"",email:"",phone:"",message:""});setBookDone(false);};
+
+  const submitHost=async(e)=>{
+    e.preventDefault();setListSending(true);
+    try{await fetch(HOST_FORM,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({...lF,subject:"New Host Signup — VaultLocal",_replyto:lF.email,email:NOTIFY_EMAIL})});}catch(e){}
+    setListDone(true);setListSending(false);
+  };
+
+  const submitRenter=async(e)=>{
+    e.preventDefault();setBookSending(true);
+    try{await fetch(RENTER_FORM,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({...bF,listing:sel?sel.title:"",price:sel?"$"+sel.price+"/mo":"",neighborhood:sel?sel.neighborhood:"",subject:"New Renter Booking — VaultLocal",_replyto:bF.email,email:NOTIFY_EMAIL})});}catch(e){}
+    setBookDone(true);setBookSending(false);
+  };
+
+  return(<div style={{minHeight:"100vh"}}>
+    <header style={{background:"#0F2027",padding:"0 24px",display:"flex",alignItems:"center",justifyContent:"space-between",height:64,position:"sticky",top:0,zIndex:100,boxShadow:"0 2px 20px rgba(0,0,0,0.3)"}}>
+      <div onClick={()=>setView("home")} style={{cursor:"pointer",display:"flex",alignItems:"center",gap:10}}>
+        <div style={{width:36,height:36,background:"linear-gradient(135deg,#52B788,#2D6A4F)",borderRadius:8,display:"flex",alignItems:"center",justifyContent:"center",fontSize:18}}>🔐</div>
+        <div>
+          <div style={{fontFamily:"'Fraunces',serif",fontSize:20,fontWeight:900,color:"#fff"}}>VaultLocal</div>
+          <div style={{fontSize:10,color:"#52B788",letterSpacing:1,textTransform:"uppercase"}}>Storage Marketplace · BC</div>
+        </div>
+      </div>
+      <nav style={{display:"flex",gap:8}}>
+        <button onClick={()=>setView("browse")} style={{background:"none",border:"none",color:"#ccc",fontSize:14,padding:"8px 16px"}}>Find Storage</button>
+        <button onClick={()=>setView("list")} style={{background:"linear-gradient(135deg,#52B788,#2D6A4F)",color:"#fff",fontSize:14,fontWeight:700,padding:"10px 20px",borderRadius:8}}>List Your Space</button>
+      </nav>
+    </header>
+
+    {view==="home"&&<>
+      <div style={{background:"linear-gradient(135deg,#0F2027,#203A43,#1A3A4A)",padding:"80px 24px",textAlign:"center"}}>
+        <div style={{maxWidth:720,margin:"0 auto"}}>
+          <div style={{display:"inline-block",background:"rgba(82,183,136,0.15)",border:"1px solid rgba(82,183,136,0.3)",borderRadius:20,padding:"6px 16px",marginBottom:24}}>
+            <span style={{color:"#52B788",fontSize:13,fontWeight:600}}>Metro Vancouver Storage Marketplace</span>
+          </div>
+          <h1 style={{fontFamily:"'Fraunces',serif",fontSize:"clamp(36px,6vw,60px)",fontWeight:900,color:"#fff",lineHeight:1.1,marginBottom:20}}>Rent storage space<br/><span style={{color:"#52B788",fontStyle:"italic"}}>from your neighbours.</span></h1>
+          <p style={{color:"#a0b4c0",fontSize:17,lineHeight:1.6,marginBottom:36,maxWidth:500,margin:"0 auto 36px"}}>Find affordable storage in garages, basements and driveways across Metro Vancouver. Save up to 60% vs traditional storage.</p>
+          <div style={{display:"flex",gap:12,justifyContent:"center",flexWrap:"wrap"}}>
+            <button onClick={()=>setView("browse")} style={{background:"linear-gradient(135deg,#52B788,#2D6A4F)",color:"#fff",fontSize:16,fontWeight:700,padding:"15px 30px",borderRadius:12,border:"none",cursor:"pointer"}}>Find Storage Near Me →</button>
+            <button onClick={()=>setView("list")} style={{background:"rgba(255,255,255,0.1)",border:"1px solid rgba(255,255,255,0.2)",color:"#fff",fontSize:16,padding:"15px 30px",borderRadius:12,cursor:"pointer"}}>Earn With Your Space</button>
+          </div>
+          <div style={{display:"flex",gap:40,justifyContent:"center",marginTop:48}}>
+            {[["500+","Spaces Listed"],["$65","Avg Monthly"],["4.9★","Avg Rating"]].map(([v,l])=>(
+              <div key={l} style={{textAlign:"center"}}>
+                <div style={{fontFamily:"'Fraunces',serif",fontSize:28,fontWeight:900,color:"#52B788"}}>{v}</div>
+                <div style={{fontSize:12,color:"#6b8a9a",marginTop:4}}>{l}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+      <div style={{padding:"56px 24px",maxWidth:960,margin:"0 auto"}}>
+        <h2 style={{fontFamily:"'Fraunces',serif",fontSize:32,fontWeight:900,textAlign:"center",marginBottom:40}}>How VaultLocal works</h2>
+        <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(240px,1fr))",gap:20}}>
+          {[["🔍","Search & Browse","Find spaces near you filtered by size, price and neighbourhood."],["💳","Book & Pay Securely","Reserve your space and pay online with your credit card."],["📦","Move Your Stuff","Drop off your items and pay monthly. Cancel anytime."]].map(([icon,title,desc],i)=>(
+            <div key={i} style={{background:"#fff",borderRadius:16,padding:28,textAlign:"center",boxShadow:"0 2px 16px rgba(0,0,0,0.06)"}}>
+              <div style={{fontSize:36,marginBottom:14}}>{icon}</div>
+              <div style={{fontWeight:700,fontSize:17,marginBottom:8}}>{title}</div>
+              <div style={{color:"#666",fontSize:13,lineHeight:1.6}}>{desc}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div style={{padding:"0 24px 56px",maxWidth:1000,margin:"0 auto"}}>
+        <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:20}}>
+          <h2 style={{fontFamily:"'Fraunces',serif",fontSize:26,fontWeight:900}}>Available Near Vancouver</h2>
+          <button onClick={()=>setView("browse")} style={{background:"none",border:"none",color:"#2D6A4F",fontWeight:600,fontSize:14,cursor:"pointer"}}>View all →</button>
+        </div>
+        <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(280px,1fr))",gap:18}}>
+          {LISTINGS.slice(0,3).map(l=><Card key={l.id} l={l} onClick={()=>goDetail(l)}/>)}
+        </div>
+      </div>
+      <div style={{background:"linear-gradient(135deg,#0F2027,#1A3A4A)",padding:"56px 24px",textAlign:"center"}}>
+        <h2 style={{fontFamily:"'Fraunces',serif",fontSize:32,fontWeight:900,color:"#fff",marginBottom:14}}>Have a garage or basement?<br/><span style={{color:"#52B788"}}>Start earning today.</span></h2>
+        <p style={{color:"#a0b4c0",marginBottom:28,fontSize:15}}>Average VaultLocal host earns <strong style={{color:"#52B788"}}>$780/month</strong>. Free to list.</p>
+        <button onClick={()=>setView("list")} style={{background:"linear-gradient(135deg,#52B788,#2D6A4F)",color:"#fff",fontSize:16,fontWeight:700,padding:"15px 32px",borderRadius:12,border:"none",cursor:"pointer"}}>List My Space — It's Free</button>
+      </div>
+      <div style={{padding:"40px 24px",maxWidth:960,margin:"0 auto",display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(180px,1fr))",gap:20,textAlign:"center"}}>
+        {[["🔒","Verified Hosts","Every host verified before listing."],["💳","Secure Payments","Stripe-protected transactions."],["⭐","Real Reviews","Reviews from real renters."],["📞","Local Support","Vancouver-based support."]].map(([icon,title,desc])=>(
+          <div key={title}><div style={{fontSize:28,marginBottom:8}}>{icon}</div><div style={{fontWeight:700,marginBottom:4,fontSize:14}}>{title}</div><div style={{color:"#666",fontSize:12}}>{desc}</div></div>
+        ))}
+      </div>
+    </>}
+
+    {view==="browse"&&<div style={{maxWidth:1060,margin:"0 auto",padding:24}}>
+      <h1 style={{fontFamily:"'Fraunces',serif",fontSize:30,fontWeight:900,marginBottom:6}}>Find Storage Near You</h1>
+      <p style={{color:"#666",marginBottom:20,fontSize:14}}>Secure, affordable storage across Metro Vancouver.</p>
+      <div style={{display:"flex",gap:10,marginBottom:28,flexWrap:"wrap"}}>
+        <select value={hood} onChange={e=>setHood(e.target.value)} style={{padding:"10px 14px",borderRadius:8,border:"1px solid #ddd",fontSize:14,background:"#fff"}}>
+          {HOODS.map(n=><option key={n}>{n}</option>)}
+        </select>
+        <select value={type} onChange={e=>setType(e.target.value)} style={{padding:"10px 14px",borderRadius:8,border:"1px solid #ddd",fontSize:14,background:"#fff"}}>
+          {TYPES.map(t=><option key={t}>{t}</option>)}
+        </select>
+        <span style={{display:"flex",alignItems:"center",color:"#666",fontSize:13}}>{filtered.length} spaces found</span>
+      </div>
+      <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(280px,1fr))",gap:18}}>
+        {filtered.map(l=><Card key={l.id} l={l} onClick={()=>goDetail(l)}/>)}
+      </div>
+    </div>}
+
+    {view==="detail"&&sel&&<div style={{maxWidth:740,margin:"0 auto",padding:24}}>
+      <button onClick={()=>setView("browse")} style={{background:"none",border:"none",color:"#2D6A4F",fontWeight:600,marginBottom:18,fontSize:14,cursor:"pointer"}}>← Back to listings</button>
+      <div style={{background:"#fff",borderRadius:20,overflow:"hidden",boxShadow:"0 4px 24px rgba(0,0,0,0.08)"}}>
+        <div style={{background:"linear-gradient(135deg,#0F2027,#203A43)",padding:52,textAlign:"center",fontSize:72}}>{sel.icon}</div>
+        <div style={{padding:28}}>
+          <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:14,flexWrap:"wrap",gap:10}}>
+            <div>
+              <h1 style={{fontFamily:"'Fraunces',serif",fontSize:26,fontWeight:900,marginBottom:4}}>{sel.title}</h1>
+              <div style={{color:"#666",fontSize:13}}>Hosted by {sel.host} · {sel.neighborhood}</div>
+            </div>
+            <div style={{textAlign:"right"}}>
+              <div style={{fontFamily:"'Fraunces',serif",fontSize:30,fontWeight:900,color:"#2D6A4F"}}>${sel.price}</div>
+              <div style={{fontSize:12,color:"#666"}}>per month + GST</div>
+            </div>
+          </div>
+          <div style={{display:"flex",gap:8,marginBottom:18,flexWrap:"wrap"}}>
+            {[sel.type,sel.size,sel.available?"✓ Available Now":"Currently Rented"].map((tag,i)=>(
+              <span key={i} style={{background:i===2&&!sel.available?"#fee2e2":"#f0f8f4",color:i===2&&!sel.available?"#dc2626":"#2D6A4F",padding:"4px 12px",borderRadius:20,fontSize:12,fontWeight:600}}>{tag}</span>
+            ))}
+            <span style={{fontSize:12,color:"#888",alignSelf:"center"}}>⭐ {sel.rating} ({sel.reviews})</span>
+          </div>
+          <p style={{color:"#444",lineHeight:1.7,marginBottom:22,fontSize:14}}>{sel.description}</p>
+          <div style={{marginBottom:22}}>
+            <div style={{fontWeight:700,marginBottom:10,fontSize:14}}>What's included</div>
+            <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
+              {sel.features.map(f=><span key={f} style={{background:"#f5f5f5",padding:"6px 12px",borderRadius:20,fontSize:12}}>✓ {f}</span>)}
+            </div>
+          </div>
+          <div style={{background:"#f0f8f4",borderRadius:12,padding:18,marginBottom:22}}>
+            <div style={{fontWeight:700,marginBottom:10,fontSize:14}}>Pricing breakdown</div>
+            <div style={{display:"flex",justifyContent:"space-between",marginBottom:6,fontSize:13}}><span style={{color:"#555"}}>Monthly storage rental</span><span>${sel.price}.00</span></div>
+            <div style={{display:"flex",justifyContent:"space-between",marginBottom:6,fontSize:13}}><span style={{color:"#555"}}>GST (5%)</span><span>${(sel.price*0.05).toFixed(2)}</span></div>
+            <div style={{borderTop:"1px solid #d0e8d8",paddingTop:8,marginTop:4,display:"flex",justifyContent:"space-between",fontWeight:700,fontSize:15}}><span>First month total</span><span style={{color:"#2D6A4F"}}>${(sel.price*1.05).toFixed(2)}</span></div>
+          </div>
+          {sel.available&&!bookDone&&<>
+            <div style={{background:"#fff",border:"1px solid #e0e8e4",borderRadius:14,padding:20,marginBottom:14}}>
+              <div style={{fontWeight:700,fontSize:15,marginBottom:14}}>Send a booking request</div>
+              <div style={{display:"grid",gap:12}}>
+                {[["Full Name","name","text","Jane Smith"],["Email","email","email","jane@email.com"],["Phone","phone","tel","+1 604-555-0000"]].map(([label,field,type,ph])=>(
+                  <div key={field}>
+                    <label style={{display:"block",fontWeight:600,fontSize:12,marginBottom:5,color:"#333"}}>{label}</label>
+                    <input type={type} placeholder={ph} value={bF[field]} onChange={e=>setBF({...bF,[field]:e.target.value})} style={{width:"100%",padding:"11px 14px",borderRadius:8,border:"1px solid #e0e0e0",fontSize:13,outline:"none"}}/>
+                  </div>
+                ))}
+                <div>
+                  <label style={{display:"block",fontWeight:600,fontSize:12,marginBottom:5,color:"#333"}}>Message to host</label>
+                  <textarea placeholder="What are you storing? Any questions?" value={bF.message} onChange={e=>setBF({...bF,message:e.target.value})} rows={3} style={{width:"100%",padding:"11px 14px",borderRadius:8,border:"1px solid #e0e0e0",fontSize:13,resize:"vertical"}}/>
+                </div>
+              </div>
+            </div>
+            <button onClick={submitRenter} disabled={bookSending} style={{width:"100%",background:"linear-gradient(135deg,#52B788,#2D6A4F)",color:"#fff",fontSize:15,fontWeight:700,padding:"15px",borderRadius:12,marginBottom:10,cursor:"pointer",opacity:bookSending?0.7:1,border:"none"}}>
+              {bookSending?"Sending...":"📩 Send Booking Request"}
+            </button>
+            <button onClick={()=>window.open(STRIPE_LINK,'_blank')} style={{width:"100%",background:"#0F2027",color:"#fff",fontSize:14,fontWeight:700,padding:"15px",borderRadius:12,display:"flex",alignItems:"center",justifyContent:"center",gap:8,cursor:"pointer",border:"none"}}>
+              <span>💳</span><span>Pay First Month Now — ${(sel.price*1.05).toFixed(2)}</span>
+            </button>
+            <div style={{textAlign:"center",marginTop:8,fontSize:11,color:"#888"}}>🔒 Secure payment powered by Stripe. Cancel anytime.</div>
+          </>}
+          {bookDone&&<div style={{background:"#f0f8f4",borderRadius:14,padding:28,textAlign:"center"}}>
+            <div style={{fontSize:44,marginBottom:14}}>✅</div>
+            <div style={{fontWeight:700,fontSize:18,marginBottom:8}}>Booking request sent!</div>
+            <p style={{color:"#666",fontSize:13,lineHeight:1.7,marginBottom:18}}>We will be in touch within 24 hours. Check your email for a confirmation.</p>
+            <button onClick={()=>window.open(STRIPE_LINK,'_blank')} style={{background:"linear-gradient(135deg,#52B788,#2D6A4F)",color:"#fff",fontSize:14,fontWeight:700,padding:"13px 24px",borderRadius:10,border:"none",cursor:"pointer"}}>
+              💳 Pay Now to Secure Your Space
+            </button>
+          </div>}
+          {!sel.available&&<div style={{background:"#fee2e2",borderRadius:12,padding:14,textAlign:"center",color:"#dc2626",fontWeight:600,fontSize:14}}>This space is currently rented. Check back soon.</div>}
+        </div>
+      </div>
+    </div>}
+
+    {view==="list"&&<div style={{maxWidth:600,margin:"0 auto",padding:24}}>
+      <h1 style={{fontFamily:"'Fraunces',serif",fontSize:32,fontWeight:900,marginBottom:8}}>List Your Space</h1>
+      <p style={{color:"#666",marginBottom:24,fontSize:14}}>Turn your unused garage, basement or driveway into monthly income. Free to list.</p>
+      <div style={{background:"linear-gradient(135deg,#0F2027,#1A3A4A)",borderRadius:14,padding:20,marginBottom:24,display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:14,textAlign:"center"}}>
+        {[["$780","Avg. Monthly"],["75%","You Keep"],["Free","To List"]].map(([v,l])=>(
+          <div key={l}><div style={{fontFamily:"'Fraunces',serif",fontSize:24,fontWeight:900,color:"#52B788"}}>{v}</div><div style={{fontSize:11,color:"#a0b4c0",marginTop:3}}>{l}</div></div>
+        ))}
+      </div>
+      {!listDone?<div style={{background:"#fff",borderRadius:18,padding:28,boxShadow:"0 4px 24px rgba(0,0,0,0.06)"}}>
+        <div style={{display:"grid",gap:14}}>
+          {[["Your Name","name","text","John Smith"],["Email Address","email","email","john@email.com"],["Phone Number","phone","tel","+1 604-555-0123"],["Address / Neighbourhood","address","text","East Vancouver, BC"],["Space Size","size","text","e.g. 150 sq ft"],["Monthly Price ($)","price","number","e.g. 89"]].map(([label,field,type,ph])=>(
+            <div key={field}>
+              <label style={{display:"block",fontWeight:600,fontSize:12,marginBottom:5,color:"#333"}}>{label}</label>
+              <input type={type} placeholder={ph} value={lF[field]} onChange={e=>setLF({...lF,[field]:e.target.value})} style={{width:"100%",padding:"11px 14px",borderRadius:8,border:"1px solid #e0e0e0",fontSize:13,outline:"none"}}/>
+            </div>
+          ))}
+          <div>
+            <label style={{display:"block",fontWeight:600,fontSize:12,marginBottom:5,color:"#333"}}>Space Type</label>
+            <select value={lF.type} onChange={e=>setLF({...lF,type:e.target.value})} style={{width:"100%",padding:"11px 14px",borderRadius:8,border:"1px solid #e0e0e0",fontSize:13,background:"#fff"}}>
+              <option value="">Select type...</option>
+              <option>Garage</option><option>Basement</option><option>Driveway</option><option>Spare Room</option><option>Other</option>
+            </select>
+          </div>
+          <div>
+            <label style={{display:"block",fontWeight:600,fontSize:12,marginBottom:5,color:"#333"}}>Describe Your Space</label>
+            <textarea placeholder="Tell renters about access, security, what's allowed..." value={lF.description} onChange={e=>setLF({...lF,description:e.target.value})} rows={4} style={{width:"100%",padding:"11px 14px",borderRadius:8,border:"1px solid #e0e0e0",fontSize:13,resize:"vertical"}}/>
+          </div>
+          <button onClick={submitHost} disabled={listSending} style={{background:"linear-gradient(135deg,#52B788,#2D6A4F)",color:"#fff",fontSize:15,fontWeight:700,padding:"15px",borderRadius:12,width:"100%",border:"none",cursor:"pointer",opacity:listSending?0.7:1}}>
+            {listSending?"Submitting...":"Submit My Listing — Free"}
+          </button>
+        </div>
+      </div>:<div style={{background:"#fff",borderRadius:18,padding:44,textAlign:"center",boxShadow:"0 4px 24px rgba(0,0,0,0.06)"}}>
+        <div style={{fontSize:56,marginBottom:18}}>🎉</div>
+        <h2 style={{fontFamily:"'Fraunces',serif",fontSize:26,fontWeight:900,marginBottom:10}}>You're on the list!</h2>
+        <p style={{color:"#666",lineHeight:1.7,fontSize:14}}>We'll review your space and get you live within 24 hours. Expect a call shortly.</p>
+        <button onClick={()=>{setListDone(false);setView("home");}} style={{marginTop:20,background:"none",border:"2px solid #2D6A4F",color:"#2D6A4F",fontWeight:700,padding:"11px 24px",borderRadius:10,fontSize:13,cursor:"pointer"}}>Back to Home</button>
+      </div>}
+    </div>}
+
+    <footer style={{background:"#0F2027",color:"#555",padding:"36px 24px",textAlign:"center",marginTop:40}}>
+      <div style={{fontFamily:"'Fraunces',serif",fontSize:20,fontWeight:900,color:"#fff",marginBottom:6}}>VaultLocal</div>
+      <div style={{fontSize:12,color:"#6b8a9a",marginBottom:10}}>Metro Vancouver's Peer-to-Peer Storage Marketplace</div>
+      <div style={{fontSize:11,color:"#3a5a6a"}}>Payments secured by Stripe · GST applied at checkout</div>
+      <div style={{fontSize:11,marginTop:10}}>© 2025 VaultLocal Inc. · Vancouver, BC · <a href="mailto:hello@vaultlocal.ca" style={{color:"#52B788",textDecoration:"none"}}>hello@vaultlocal.ca</a></div>
+    </footer>
+  </div>);
+}
+
+function Card({l,onClick}){
+  return(<div onClick={onClick} style={{background:"#fff",borderRadius:14,overflow:"hidden",cursor:"pointer",boxShadow:"0 2px 12px rgba(0,0,0,0.06)",transition:"transform 0.2s"}}>
+    <div style={{background:"linear-gradient(135deg,#0F2027,#1a3a4a)",height:120,display:"flex",alignItems:"center",justifyContent:"center",fontSize:48,position:"relative"}}>
+      {l.icon}
+      <div style={{position:"absolute",top:10,right:10,background:l.available?"#2D6A4F":"#dc2626",color:"#fff",fontSize:10,fontWeight:700,padding:"3px 10px",borderRadius:20}}>{l.available?"AVAILABLE":"RENTED"}</div>
+    </div>
+    <div style={{padding:18}}>
+      <div style={{fontWeight:700,fontSize:15,marginBottom:3}}>{l.title}</div>
+      <div style={{color:"#888",fontSize:12,marginBottom:10}}>{l.type} · {l.size} · {l.neighborhood}</div>
+      <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+        <div><span style={{fontFamily:"'Fraunces',serif",fontSize:22,fontWeight:900}}>${l.price}</span><span style={{color:"#888",fontSize:11}}>/mo + GST</span></div>
+        <div style={{fontSize:11,color:"#888"}}>⭐ {l.rating} ({l.reviews})</div>
+      </div>
+    </div>
+  </div>);
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>
